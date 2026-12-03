@@ -24,6 +24,12 @@ func GetLevel() string {
 	return *logLevel
 }
 
+func newProductionEncoder() zapcore.Encoder {
+	cfg := zap.NewProductionEncoderConfig()
+	cfg.EncodeTime = zapcore.RFC3339NanoTimeEncoder
+	return zapcore.NewJSONEncoder(cfg)
+}
+
 // Configure configures a singleton logger for use from controller-runtime.
 func Configure() error {
 	var zapLevel zapcore.Level
@@ -39,8 +45,7 @@ func Configure() error {
 		ctrl.SetLogger(logger)
 		klog.SetLogger(logger)
 	default:
-		cfg := zap.NewProductionEncoderConfig()
-		logger = crzap.New(crzap.UseDevMode(false), crzap.Encoder(zapcore.NewJSONEncoder(cfg)), crzap.Level(zapLevel))
+		logger = crzap.New(crzap.UseDevMode(false), crzap.Encoder(newProductionEncoder()), crzap.Level(zapLevel))
 	}
 
 	ctrl.SetLogger(logger)
